@@ -1,4 +1,3 @@
-import React from "react";
 import { Wind, Droplets, Gauge } from "lucide-react";
 import WeatherIcon from "./WeatherIcon";
 

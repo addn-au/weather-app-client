@@ -1,4 +1,3 @@
-import React from "react";
 import WeatherIcon from "./WeatherIcon";
 
 export function ForecastCardSkeleton() {

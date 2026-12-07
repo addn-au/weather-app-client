@@ -1,4 +1,3 @@
-import React from "react";
 import { Wind, Droplets, Gauge } from "lucide-react";
 
 export default function ForecastDetailBar({ selectedDay, isLoading, unit }) {

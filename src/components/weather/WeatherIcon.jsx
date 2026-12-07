@@ -1,4 +1,3 @@
-import React from "react";
 import { Sun, Cloud, CloudRain, CloudSun } from "lucide-react";
 
 export default function WeatherIcon({ condition, className = "w-7 h-7" }) {

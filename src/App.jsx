@@ -1,6 +1,5 @@
 "use client";
 
-import React from "react";
 import { useWeatherForecast } from "./hooks/useWeatherForecast";
 import ForecastHeader from "./components/weather/ForecastHeader";
 import CurrentConditionsCard, {
