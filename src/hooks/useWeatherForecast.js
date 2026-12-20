@@ -14,6 +14,81 @@ const mapCondition = (iconOrText = "") => {
   return "sunny";
 };
 
+/**
+ * Capitalises the first letter of each word in a string.
+ *
+ * @param {string} str - The input string.
+ * @returns {string} The string with each word capitalised.
+ */
+function capitaliseWords(str = '') {
+  if (typeof str !== 'string') return '';
+  return str.replace(/\b\w/g, (char) => char.toUpperCase());
+}
+
+/**
+ * Checks if a string is a valid "lat, lon" coordinate pair.
+ * Returns { lat, lon } if valid, or null if it's a city name.
+ */
+export function parseCoordinates(input) {
+  if (typeof input !== 'string') return null;
+
+  const trimmed = input.trim();
+  if (trimmed === '') return null;
+
+  const parts = trimmed.split(',');
+  if (parts.length !== 2) return null;
+
+  const rawLat = parts[0].trim();
+  const rawLon = parts[1].trim();
+  if (rawLat === '' || rawLon === '') return null;
+
+  const lat = Number(rawLat);
+  const lon = Number(rawLon);
+
+  const isValidLat = Number.isFinite(lat) && lat >= -90 && lat <= 90;
+  const isValidLon = Number.isFinite(lon) && lon >= -180 && lon <= 180;
+
+  return isValidLat && isValidLon ? { lat, lon } : null;
+}
+
+/**
+ * Resolves a human-readable location label using BigDataCloud:
+ * - "Melbourne" -> "Melbourne"
+ * - "10.7626, 106.6602" -> "Ho Chi Minh City, VN"
+ * - "-37.7136, 145.1489" -> "Eltham, VIC"
+ */
+export async function resolveLocationLabel(input) {
+  const coords = parseCoordinates(input);
+
+  // 1. If input is a city name, return it cleaned up immediately
+  if (!coords) {
+    return typeof input === 'string' ? input.trim() : '';
+  }
+
+  const { lat, lon } = coords;
+
+  // 2. Reverse-geocode via BigDataCloud's free client-side endpoint
+  try {
+    const revParams = new URLSearchParams({
+      latitude: String(lat),
+      longitude: String(lon),
+      localityLanguage: "en",
+    });
+
+    const revRes = await fetch(
+      `https://api.bigdatacloud.net/data/reverse-geocode-client?${revParams}`
+    );
+    if (!revRes.ok) return null;
+
+    const revJson = await revRes.json();
+    return revJson.city || revJson.locality || null;
+  } catch (error) {
+    console.error("Reverse geocoding failed:", error);
+    return null;
+  }
+}
+
+
 export function useWeatherForecast({
   fallbackCity = "Melbourne",
   apiBaseUrl = "",
@@ -104,9 +179,9 @@ export function useWeatherForecast({
             uvIndex: Math.round(day.uvIndex ?? day.uvIndex ?? 0),
           };
         });
-
         setForecastData(mapped);
-        setLocation(payload.city || cityQuery);
+        const location = await resolveLocationLabel(payload.city || cityQuery) || cityQuery;
+        setLocation(capitaliseWords(location));
         setSelectedId("1");
         return true;
       } catch {
@@ -183,7 +258,7 @@ export function useWeatherForecast({
     if (!trimmed) {
       setSearchError("Please enter a city name.");
       return;
-    }
+    } 0
 
     const success = await loadCityWeather(trimmed);
     if (success) {
