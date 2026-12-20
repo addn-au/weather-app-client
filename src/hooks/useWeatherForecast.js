@@ -160,7 +160,7 @@ export function useWeatherForecast({
             day: dayLabel,
             date: shortDate,
             condition: mapCondition(day.conditions),
-            precipChance: day.precipprob ?? day.precipChance ?? 0,
+            precipChance: day.precipProb ?? 0,
             lowC: day.tempMin ?? 0,
             highC: day.tempMax ?? 0,
             windKmh: day.windSpeed ?? 0,
