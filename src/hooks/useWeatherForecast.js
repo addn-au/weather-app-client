@@ -123,22 +123,11 @@ export function useWeatherForecast({
         }
 
         const json = await res.json();
-        const payload = json.data || json;
+        const rawCurrent = json.data;
         setDataSource(json.source || null);
 
-        // Normalize Visual Crossing currentConditions (or fallback top-level fields)
-        const rawCurrent = payload.currentConditions || payload;
-        if (rawCurrent && rawCurrent.temp !== undefined) {
-          setCurrentConditions({
-            tempC: rawCurrent.temp,
-            feelsLikeC: rawCurrent.feelslike ?? rawCurrent.temp,
-            conditionsText: rawCurrent.conditions || "Clear",
-            condition: mapCondition(rawCurrent.icon || rawCurrent.conditions),
-            humidity: Math.round(rawCurrent.humidity ?? 50),
-            windKmh: rawCurrent.windSpeed ?? 0,
-            uvIndex: Math.round(rawCurrent.uvIndex ?? 0),
-          });
-        } else if (rawCurrent && rawCurrent.temperature !== undefined) {
+        // Normalize Visual Crossing currentConditions 
+        if (rawCurrent) {
           setCurrentConditions({
             tempC: rawCurrent.temperature,
             feelsLikeC: rawCurrent.temperature,
@@ -152,8 +141,8 @@ export function useWeatherForecast({
           setCurrentConditions(null);
         }
 
-        // Normalize 7-day forecast array from Visual Crossing `days` or `forecast`
-        const rawDays = payload.days || payload.forecast || [];
+        // Normalize 7-day forecast array from Visual Crossing `forecast`
+        const rawDays = rawCurrent.forecast || [];
         const mapped = rawDays.slice(0, 7).map((day, idx) => {
           const dateStr = day.datetime || day.date;
           const dateObj = dateStr ? new Date(`${dateStr}T00:00:00`) : new Date();
@@ -170,17 +159,17 @@ export function useWeatherForecast({
             id: String(idx + 1),
             day: dayLabel,
             date: shortDate,
-            condition: mapCondition(day.icon || day.conditions),
+            condition: mapCondition(day.conditions),
             precipChance: day.precipprob ?? day.precipChance ?? 0,
-            lowC: day.tempMin ?? day.lowC ?? 0,
-            highC: day.tempMax ?? day.highC ?? 0,
-            windKmh: day.windSpeed ?? day.windKmh ?? 0,
+            lowC: day.tempMin ?? 0,
+            highC: day.tempMax ?? 0,
+            windKmh: day.windSpeed ?? 0,
             humidity: Math.round(day.humidity ?? 50),
-            uvIndex: Math.round(day.uvIndex ?? day.uvIndex ?? 0),
+            uvIndex: Math.round(day.uvIndex ?? 0),
           };
         });
         setForecastData(mapped);
-        const location = await resolveLocationLabel(payload.city || cityQuery) || cityQuery;
+        const location = await resolveLocationLabel(rawCurrent.city || cityQuery) || cityQuery;
         setLocation(capitaliseWords(location));
         setSelectedId("1");
         return true;
