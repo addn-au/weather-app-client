@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from "react";
 
-const mapCondition = (iconOrText = "") => {
+export const mapCondition = (iconOrText = "") => {
   const val = String(iconOrText).toLowerCase();
   if (val.includes("rain") || val.includes("shower") || val.includes("storm")) {
     return "rain";
@@ -247,7 +247,7 @@ export function useWeatherForecast({
     if (!trimmed) {
       setSearchError("Please enter a city name.");
       return;
-    } 0
+    }
 
     const success = await loadCityWeather(trimmed);
     if (success) {
